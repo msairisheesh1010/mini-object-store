@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and run all tests
+        run: mvn -B package
+      - name: Benchmark (small run)
+        run: java -jar target/mini-object-store.jar bench --objects 200 --size 65536 | tee -a "$GITHUB_STEP_SUMMARY"
